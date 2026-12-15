@@ -375,20 +375,21 @@
 
   <script>
     /**
-     * ============================================================================
-     * 【云端同步配置区】
-     * 如需多人跨设备实时同步，请在 Firebase Console 创建免费 Realtime Database，
-     * 并将你的 firebaseConfig 填入下方对象中（保留 apiKey 非空即自动启用云端模式）。
-     * ============================================================================
-     */
-    const FIREBASE_CONFIG = {
-      apiKey: "", // 填入你的 Firebase apiKey，例如 "AIzaSy..."
-      authDomain: "",
-      databaseURL: "", // 填入你的 Realtime Database URL，例如 "https://xxx-default-rtdb.firebaseio.com"
-      projectId: "",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: ""
+    * ============================================================================
+    * 【云端同步配置区】
+    * 如需多人跨设备实时同步，请在 Firebase Console 创建免费 Realtime Database，
+    * 并将你的 firebaseConfig 填入下方对象中（保留 apiKey 非空即自动启用云端模式）。
+    * ============================================================================
+    */
+    const firebaseConfig = {
+    apiKey: "AIzaSyDmA9iQPqbMJP1jf1tJFVusFEnr3fLlUDk",
+    authDomain: "project-3452565081786036516.firebaseapp.com",
+    databaseURL: "https://project-3452565081786036516-default-rtdb.firebaseio.com",
+    projectId: "project-3452565081786036516",
+    storageBucket: "project-3452565081786036516.firebasestorage.app",
+    messagingSenderId: "904962344708",
+    appId: "1:904962344708:web:a0c04a91ece1f6308c3251",
+    measurementId: "G-DFTG43PXWQ"
     };
 
     const LOCAL_USER_KEY = 'slot_default_username_v1';
@@ -399,9 +400,9 @@
     let db = null;
     let bookings = {}; // { slotIndex: { name, note, createdAt } }
     let systemConfig = {
-      targetDate: getTodayDateStr(),
-      openTime: "",
-      adminPassword: "admin888"
+    targetDate: getTodayDateStr(),
+    openTime: "",
+    adminPassword: "admin888"
     };
     let defaultUsername = localStorage.getItem(LOCAL_USER_KEY) || '';
     let selectedSlotIndex = null;
@@ -409,101 +410,101 @@
 
     // 生成 96 个时间段元数据
     const SLOTS = Array.from({ length: 96 }, (_, idx) => {
-      const startTotalMins = idx * 15;
-      const endTotalMins = startTotalMins + 15;
-      const startH = String(Math.floor(startTotalMins / 60)).padStart(2, '0');
-      const startM = String(startTotalMins % 60).padStart(2, '0');
-      const endH = String(Math.floor(endTotalMins / 60) % 24).padStart(2, '0');
-      const endM = String(endTotalMins % 60).padStart(2, '0');
-      const endDisplayH = endTotalMins === 1440 ? '24' : endH;
-      return {
-        index: idx,
-        hour: Math.floor(idx / 4),
-        hourLabel: `${startH}:00`,
-        label: `${startH}:${startM} - ${endDisplayH}:${endM}`,
-        shortLabel: `${startH}:${startM}-${endDisplayH}:${endM}`
-      };
+    const startTotalMins = idx * 15;
+    const endTotalMins = startTotalMins + 15;
+    const startH = String(Math.floor(startTotalMins / 60)).padStart(2, '0');
+    const startM = String(startTotalMins % 60).padStart(2, '0');
+    const endH = String(Math.floor(endTotalMins / 60) % 24).padStart(2, '0');
+    const endM = String(endTotalMins % 60).padStart(2, '0');
+    const endDisplayH = endTotalMins === 1440 ? '24' : endH;
+    return {
+    index: idx,
+    hour: Math.floor(idx / 4),
+    hourLabel: `${startH}:00`,
+    label: `${startH}:${startM} - ${endDisplayH}:${endM}`,
+    shortLabel: `${startH}:${startM}-${endDisplayH}:${endM}`
+    };
     });
 
     function getTodayDateStr() {
-      const d = new Date();
-      const yyyy = d.getFullYear();
-      const mm = String(d.getMonth() + 1).padStart(2, '0');
-      const dd = String(d.getDate()).padStart(2, '0');
-      return `${yyyy}-${mm}-${dd}`;
+    const d = new Date();
+    const yyyy = d.getFullYear();
+    const mm = String(d.getMonth() + 1).padStart(2, '0');
+    const dd = String(d.getDate()).padStart(2, '0');
+    return `${yyyy}-${mm}-${dd}`;
     }
 
     function showToast(msg, duration = 2600) {
-      const el = document.getElementById('toast');
-      el.textContent = msg;
-      el.classList.remove('opacity-0');
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.add('opacity-0'), duration);
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('opacity-0');
+    clearTimeout(el._timer);
+    el._timer = setTimeout(() => el.classList.add('opacity-0'), duration);
     }
 
     // ==================== 默认用户名管理 ====================
 
     function updateUserBadgeUI() {
-      const labelEl = document.getElementById('currentUserLabel');
-      const btnEl = document.getElementById('currentUserBtn');
-      if (defaultUsername) {
-        labelEl.textContent = `当前用户：${defaultUsername}`;
-        btnEl.className = 'px-3.5 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs flex items-center gap-1.5';
-      } else {
-        labelEl.textContent = '设置默认用户名';
-        btnEl.className = 'px-3.5 py-2 text-sm font-medium rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition flex items-center gap-1.5';
-      }
+    const labelEl = document.getElementById('currentUserLabel');
+    const btnEl = document.getElementById('currentUserBtn');
+    if (defaultUsername) {
+    labelEl.textContent = `当前用户：${defaultUsername}`;
+    btnEl.className = 'px-3.5 py-2 text-sm font-medium rounded-lg bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs flex items-center gap-1.5';
+    } else {
+    labelEl.textContent = '设置默认用户名';
+    btnEl.className = 'px-3.5 py-2 text-sm font-medium rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-700 hover:bg-indigo-100 transition flex items-center gap-1.5';
+    }
     }
 
     function openUserProfileModal() {
-      document.getElementById('profileNameInput').value = defaultUsername;
-      const clearBtn = document.getElementById('clearProfileBtn');
-      if (defaultUsername) {
-        clearBtn.classList.remove('hidden');
-      } else {
-        clearBtn.classList.add('hidden');
-      }
-      openModal('userProfileModal');
-      setTimeout(() => document.getElementById('profileNameInput').focus(), 80);
+    document.getElementById('profileNameInput').value = defaultUsername;
+    const clearBtn = document.getElementById('clearProfileBtn');
+    if (defaultUsername) {
+    clearBtn.classList.remove('hidden');
+    } else {
+    clearBtn.classList.add('hidden');
+    }
+    openModal('userProfileModal');
+    setTimeout(() => document.getElementById('profileNameInput').focus(), 80);
     }
 
     function saveDefaultUsername(e) {
-      e.preventDefault();
-      const name = document.getElementById('profileNameInput').value.trim();
-      localStorage.setItem(LOCAL_USER_PROMPTED_KEY, '1');
-      if (!name) {
-        clearDefaultUsername();
-        return;
-      }
-      defaultUsername = name;
-      localStorage.setItem(LOCAL_USER_KEY, defaultUsername);
-      updateUserBadgeUI();
-      renderAll();
-      closeModal('userProfileModal');
-      showToast(`👋 已设置默认用户名：${defaultUsername}`);
+    e.preventDefault();
+    const name = document.getElementById('profileNameInput').value.trim();
+    localStorage.setItem(LOCAL_USER_PROMPTED_KEY, '1');
+    if (!name) {
+    clearDefaultUsername();
+    return;
+    }
+    defaultUsername = name;
+    localStorage.setItem(LOCAL_USER_KEY, defaultUsername);
+    updateUserBadgeUI();
+    renderAll();
+    closeModal('userProfileModal');
+    showToast(`👋 已设置默认用户名：${defaultUsername}`);
     }
 
     function skipUserProfile() {
-      localStorage.setItem(LOCAL_USER_PROMPTED_KEY, '1');
-      closeModal('userProfileModal');
+    localStorage.setItem(LOCAL_USER_PROMPTED_KEY, '1');
+    closeModal('userProfileModal');
     }
 
     function clearDefaultUsername() {
-      defaultUsername = '';
-      localStorage.removeItem(LOCAL_USER_KEY);
-      localStorage.setItem(LOCAL_USER_PROMPTED_KEY, '1');
-      updateUserBadgeUI();
-      renderAll();
-      closeModal('userProfileModal');
-      showToast('已清除本地默认用户名');
+    defaultUsername = '';
+    localStorage.removeItem(LOCAL_USER_KEY);
+    localStorage.setItem(LOCAL_USER_PROMPTED_KEY, '1');
+    updateUserBadgeUI();
+    renderAll();
+    closeModal('userProfileModal');
+    showToast('已清除本地默认用户名');
     }
 
     // ==================== 存储与同步引擎 ====================
 
     function initStorage() {
-      updateUserBadgeUI();
+    updateUserBadgeUI();
 
-      if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL) {
+    if (FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.databaseURL) {
         try {
           firebase.initializeApp(FIREBASE_CONFIG);
           db = firebase.database();
