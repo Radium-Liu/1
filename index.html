@@ -119,6 +119,22 @@
       border-color: #a7f3d0;
     }
 
+    .pill-window {
+      background: #ecfdf5;
+      color: #047857;
+      border: 1px solid #a7f3d0;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    .pill-window.locked {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
     .mode-dot {
       width: 7px;
       height: 7px;
@@ -170,6 +186,14 @@
 
     .btn-primary:hover:not(:disabled) { background: var(--indigo-hover); }
 
+    .btn-success {
+      background: #059669;
+      border-color: #059669;
+      color: #fff;
+    }
+
+    .btn-success:hover:not(:disabled) { background: #047857; }
+
     .btn-export {
       background: var(--teal);
       border-color: var(--teal);
@@ -199,12 +223,17 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px 20px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       display: flex;
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
       gap: 12px;
+    }
+
+    .banner-card.closed-banner {
+      border-color: #fecaca;
+      background: #fffafa;
     }
 
     .banner-left {
@@ -225,12 +254,22 @@
       flex-shrink: 0;
     }
 
+    .orb-icon.closed {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
     .orb-circle {
       width: 22px;
       height: 22px;
       border-radius: 50%;
       background: radial-gradient(circle at 30% 30%, #6ee7b7, #10b981);
       box-shadow: 0 2px 6px rgba(16, 185, 129, 0.35);
+    }
+
+    .orb-circle.closed {
+      background: radial-gradient(circle at 30% 30%, #fca5a5, #ef4444);
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.35);
     }
 
     .banner-title {
@@ -259,6 +298,75 @@
       font-size: 13px;
       color: var(--text);
       background: #fff;
+    }
+
+    .multi-day-bar {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 16px;
+      margin-bottom: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .multi-day-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+
+    .day-chip {
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: #f9fafb;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .day-chip:hover { background: #eef2ff; border-color: #c7d2fe; }
+
+    .day-chip.active {
+      background: var(--indigo);
+      border-color: var(--indigo);
+      color: #fff;
+    }
+
+    .day-tag {
+      font-size: 10px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .day-tag.open-tag {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    .day-tag.closed-tag {
+      background: #fee2e2;
+      color: #991b1b;
+    }
+
+    .day-chip.active .day-tag.open-tag {
+      background: rgba(255, 255, 255, 0.25);
+      color: #fff;
+    }
+
+    .day-chip.active .day-tag.closed-tag {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fef2f2;
     }
 
     .stats-locate-row {
@@ -406,6 +514,12 @@
       box-shadow: 0 4px 10px rgba(15, 23, 42, 0.06);
     }
 
+    .slot-card.locked-free {
+      background: #f9fafb;
+      border-color: #e5e7eb;
+      color: #6b7280;
+    }
+
     .slot-card.booked {
       background: var(--blue-bg);
       border-color: var(--blue-border);
@@ -450,11 +564,13 @@
 
     .modal-box {
       width: 100%;
-      max-width: 420px;
+      max-width: 480px;
       background: #fff;
       border-radius: 16px;
       padding: 20px;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
+      max-height: 92vh;
+      overflow-y: auto;
     }
 
     .modal-box h3 {
@@ -479,6 +595,12 @@
       color: #b91c1c;
     }
 
+    .msg-box.info {
+      background: #eff6ff;
+      border-color: #bfdbfe;
+      color: #1e40af;
+    }
+
     .msg-box.show { display: block; }
 
     .form-field {
@@ -492,18 +614,58 @@
       margin-bottom: 5px;
     }
 
-    .form-field input {
+    .form-field input[type="text"],
+    .form-field input[type="password"],
+    .form-field input[type="date"],
+    .form-field input[type="time"] {
       width: 100%;
       height: 38px;
       padding: 0 12px;
       border: 1px solid #d1d5db;
       border-radius: 10px;
       font-size: 14px;
+      background: #fff;
+      color: var(--text);
     }
 
     .form-field input:read-only {
       background: #f9fafb;
       color: var(--muted);
+    }
+
+    .admin-control-card {
+      background: #f9fafb;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .admin-status-line {
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .admin-btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .auto-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .auto-row input[type="time"] {
+      width: 140px;
     }
 
     .modal-footer {
@@ -512,12 +674,6 @@
       justify-content: flex-end;
       gap: 8px;
       margin-top: 16px;
-    }
-
-    .admin-section {
-      border-top: 1px solid var(--border);
-      margin-top: 14px;
-      padding-top: 14px;
     }
   </style>
 </head>
@@ -531,12 +687,13 @@
           <div class="brand-title-line">
             <h1>24小时时段实名预约</h1>
             <span id="headerDateBadge" class="pill-date">预约日期：2026-12-15</span>
+            <span id="windowBadge" class="pill-window locked">当日状态：未开启</span>
             <span id="modeBadge" class="pill-mode">
               <span class="mode-dot"></span>
               <span id="modeText">正在连接云端...</span>
             </span>
           </div>
-          <div class="brand-sub">每15分钟为一个时段 · 每人限选1个时段 · 只需输入姓名即可一键预约</div>
+          <div class="brand-sub">每15分钟为一个时段 · 支持定时自动开放与手动启停 · 每天限约 1 次 · 同日一键换位</div>
         </div>
       </div>
 
@@ -557,18 +714,23 @@
     </div>
 
     <!-- 通道状态横幅 -->
-    <div class="banner-card">
+    <div id="statusBanner" class="banner-card closed-banner">
       <div class="banner-left">
-        <div class="orb-icon"><div class="orb-circle"></div></div>
+        <div id="orbIcon" class="orb-icon closed"><div id="orbCircle" class="orb-circle closed"></div></div>
         <div>
-          <div id="bannerTitle" class="banner-title">【2026-12-15】预约通道已开放</div>
-          <div class="banner-desc">点击任意绿色空闲时段填写姓名（支持自动填入默认用户名）即可锁定，每人限选1个时段</div>
+          <div id="bannerTitle" class="banner-title">【2026-12-15】当日预约未开启</div>
+          <div id="bannerDesc" class="banner-desc">该日期尚未开放预约；可在“管理员设置”中设定该日自动开放时间（如 10 日 13:00）或手动开启</div>
         </div>
       </div>
       <div class="banner-right">
         <input id="dateInput" type="date" />
         <button id="todayBtn" class="btn" type="button">今天</button>
       </div>
+    </div>
+
+    <!-- 多天预约快捷切换 -->
+    <div id="multiDayBar" class="multi-day-bar">
+      <span class="multi-day-label">多天预约切换：</span>
     </div>
 
     <!-- 统计与快速定位 -->
@@ -596,18 +758,18 @@
     <!-- 图例与提示 -->
     <div class="legend-bar">
       <div class="legend-group">
-        <span class="legend-item"><span class="legend-dot free"></span>空闲可预约</span>
+        <span class="legend-item"><span class="legend-dot free"></span>空闲可预约（开启后）</span>
         <span class="legend-item"><span class="legend-dot booked"></span>他人已预约（只读）</span>
         <span class="legend-item"><span class="legend-dot mine"></span>我已预约</span>
       </div>
-      <div id="locateHint">每人每日限选 1 个时段，同一时段先到先得</div>
+      <div id="locateHint">每天只允许预约 1 次；同日已约时点其他时段可直接换位</div>
     </div>
 
     <!-- 96 时段网格 -->
     <div id="slotsGrid" class="slots-grid"></div>
   </div>
 
-  <!-- 预约 / 查看弹窗 -->
+  <!-- 预约 / 换位 / 查看弹窗 -->
   <div id="slotModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h3 id="slotModalTitle">实名预约时段</h3>
@@ -645,25 +807,54 @@
     </div>
   </div>
 
-  <!-- 管理员设置弹窗（清空当日记录需密码验证） -->
+  <!-- 管理员设置弹窗（按日自动开放时间 + 手动启停 + 清空记录 + 修改密码） -->
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h3>管理员设置</h3>
-      <div class="modal-sub">清空当日记录属于高风险操作，必须输入管理员密码验证后才能执行。</div>
+      <div class="modal-sub">选择任意日期后，可设置<strong>该日自动开放时间</strong>（如 10 日 13:00 自动开放），也可直接手动开启或关闭。</div>
       <div id="adminMsg" class="msg-box"></div>
+
       <div class="form-field">
         <label for="adminPwdInput">管理员密码</label>
-        <input id="adminPwdInput" type="password" placeholder="请输入管理员密码（默认 admin123）" />
+        <input id="adminPwdInput" type="password" placeholder="" />
       </div>
+
+      <div class="admin-control-card">
+        <div class="form-field" style="margin-bottom:10px;">
+          <label for="adminTargetDateInput">选择目标日期</label>
+          <input id="adminTargetDateInput" type="date" />
+        </div>
+
+        <div class="admin-status-line">
+          <span>该日当前生效状态：</span>
+          <span id="adminCurrentStateText" style="color:#dc2626;">未开启</span>
+        </div>
+
+        <div class="form-field" style="margin-bottom:10px;">
+          <label for="adminAutoTimeInput">该日自动开放时间（到达指定日期与时间后自动开放）</label>
+          <div class="auto-row">
+            <input id="adminAutoTimeInput" type="time" value="13:00" />
+            <button id="setAutoOpenBtn" class="btn btn-primary" type="button">⏰ 设为该日定时开放</button>
+            <button id="clearAutoOpenBtn" class="btn" type="button">清除定时</button>
+          </div>
+        </div>
+
+        <div class="admin-btn-group">
+          <button id="manualOpenDayBtn" class="btn btn-success" type="button">✅ 立即手动开启</button>
+          <button id="manualCloseDayBtn" class="btn btn-danger" type="button">⛔ 立即手动关闭</button>
+        </div>
+      </div>
+
       <div class="form-field">
-        <label for="newAdminPwdInput">修改新密码（可选）</label>
+        <label for="newAdminPwdInput">修改管理员密码（可选）</label>
         <input id="newAdminPwdInput" type="password" placeholder="留空则保持当前密码不变" />
       </div>
+
       <div class="modal-footer" style="justify-content:space-between;">
-        <button id="adminClearDateBtn" class="btn btn-danger" type="button">验证并清空当日记录</button>
-        <div style="display:flex;gap:8px;">
+        <button id="adminClearDateBtn" class="btn btn-danger" type="button">清空该日记录</button>
+        <div style="display:flex;flex-wrap:wrap;gap:8px;">
           <button id="closeAdminModalBtn" class="btn" type="button">关闭</button>
-          <button id="saveAdminPwdBtn" class="btn btn-primary" type="button">保存密码</button>
+          <button id="saveAdminPwdBtn" class="btn btn-primary" type="button">更新密码</button>
         </div>
       </div>
     </div>
@@ -686,11 +877,13 @@
     };
 
     const TOTAL_SLOTS = 96;
+    const MULTI_DAY_OFFSETS = [-1, 0, 1, 2, 3, 4, 5, 6];
     const USER_STORAGE_KEY = "slot_realname_user_v1";
     const DEVICE_STORAGE_KEY = "slot_realname_device_v1";
     const ADMIN_PWD_KEY = "slot_admin_pwd_v1";
     const LOCAL_PREFIX = "slot_realname_day_v1_";
-    const MAX_SLOTS_PER_USER_PER_DAY = 1;
+    const LOCAL_DAY_RULE_PREFIX = "slot_day_rule_v1_";
+    const DAILY_LIMIT = 1;
 
     function getDeviceId() {
       let id = localStorage.getItem(DEVICE_STORAGE_KEY);
@@ -702,20 +895,61 @@
     }
 
     function getAdminPassword() {
-      return localStorage.getItem(ADMIN_PWD_KEY) || "admin123";
+      return localStorage.getItem(ADMIN_PWD_KEY) || "neutrino";
+    }
+
+    function formatDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    function getTodayStr() {
+      return formatDateStr(new Date());
+    }
+
+    function addDaysStr(baseDateStr, offsetDays) {
+      const parts = baseDateStr.split("-").map(Number);
+      const dt = new Date(parts[0], (parts[1] || 1) - 1, (parts[2] || 1) + offsetDays);
+      return formatDateStr(dt);
+    }
+
+    // 某日规则结构：{ mode: "auto" | "manual", manualOpen: boolean, autoTime: "13:00" }
+    function normalizeDayRule(raw) {
+      if (typeof raw === "boolean") {
+        return { mode: "manual", manualOpen: raw, autoTime: "" };
+      }
+      if (raw && typeof raw === "object") {
+        return {
+          mode: raw.mode === "auto" ? "auto" : "manual",
+          manualOpen: Boolean(raw.manualOpen),
+          autoTime: String(raw.autoTime || "")
+        };
+      }
+      return { mode: "manual", manualOpen: false, autoTime: "" };
+    }
+
+    function formatShortMonthDayTime(dateStr, hhmm) {
+      const [, m, d] = dateStr.split("-");
+      return `${Number(m)}月${Number(d)}日 ${hhmm}`;
     }
 
     const DEVICE_ID = getDeviceId();
     let currentDate = getTodayStr();
     let dayData = {};
+    let dayRuleMap = {}; // { "2026-12-10": { mode, manualOpen, autoTime } }
     let activeSlot = null;
+    let swapFromSlot = null;
     let dbRef = null;
+    let dayRulesRef = null;
     let cloudReady = false;
     let busy = false;
     let highlightedSlot = null;
 
     // DOM 元素
     const headerDateBadge = document.getElementById("headerDateBadge");
+    const windowBadge = document.getElementById("windowBadge");
     const modeBadge = document.getElementById("modeBadge");
     const modeText = document.getElementById("modeText");
     const currentUserLabel = document.getElementById("currentUserLabel");
@@ -723,9 +957,14 @@
     const myBookingBtn = document.getElementById("myBookingBtn");
     const exportBtn = document.getElementById("exportBtn");
     const adminBtn = document.getElementById("adminBtn");
+    const statusBanner = document.getElementById("statusBanner");
+    const orbIcon = document.getElementById("orbIcon");
+    const orbCircle = document.getElementById("orbCircle");
     const bannerTitle = document.getElementById("bannerTitle");
+    const bannerDesc = document.getElementById("bannerDesc");
     const dateInput = document.getElementById("dateInput");
     const todayBtn = document.getElementById("todayBtn");
+    const multiDayBar = document.getElementById("multiDayBar");
     const bookedCountNum = document.getElementById("bookedCountNum");
     const freeCountNum = document.getElementById("freeCountNum");
     const searchInput = document.getElementById("searchInput");
@@ -751,18 +990,17 @@
     const adminModal = document.getElementById("adminModal");
     const adminMsg = document.getElementById("adminMsg");
     const adminPwdInput = document.getElementById("adminPwdInput");
+    const adminTargetDateInput = document.getElementById("adminTargetDateInput");
+    const adminCurrentStateText = document.getElementById("adminCurrentStateText");
+    const adminAutoTimeInput = document.getElementById("adminAutoTimeInput");
+    const setAutoOpenBtn = document.getElementById("setAutoOpenBtn");
+    const clearAutoOpenBtn = document.getElementById("clearAutoOpenBtn");
+    const manualOpenDayBtn = document.getElementById("manualOpenDayBtn");
+    const manualCloseDayBtn = document.getElementById("manualCloseDayBtn");
     const newAdminPwdInput = document.getElementById("newAdminPwdInput");
     const adminClearDateBtn = document.getElementById("adminClearDateBtn");
     const closeAdminModalBtn = document.getElementById("closeAdminModalBtn");
     const saveAdminPwdBtn = document.getElementById("saveAdminPwdBtn");
-
-    function getTodayStr() {
-      const d = new Date();
-      const y = d.getFullYear();
-      const m = String(d.getMonth() + 1).padStart(2, "0");
-      const day = String(d.getDate()).padStart(2, "0");
-      return `${y}-${m}-${day}`;
-    }
 
     function normalizeStr(v) {
       return String(v || "").trim().toLowerCase();
@@ -798,6 +1036,111 @@
       } catch (e) {}
     }
 
+    function readLocalDayRule(dateStr) {
+      try {
+        const raw = localStorage.getItem(LOCAL_DAY_RULE_PREFIX + dateStr);
+        return normalizeDayRule(raw ? JSON.parse(raw) : null);
+      } catch (e) {
+        return normalizeDayRule(null);
+      }
+    }
+
+    function writeLocalDayRule(dateStr, rule) {
+      try {
+        localStorage.setItem(LOCAL_DAY_RULE_PREFIX + dateStr, JSON.stringify(normalizeDayRule(rule)));
+      } catch (e) {}
+    }
+
+    function getDayRule(dateStr) {
+      if (Object.prototype.hasOwnProperty.call(dayRuleMap, dateStr)) {
+        return normalizeDayRule(dayRuleMap[dateStr]);
+      }
+      return readLocalDayRule(dateStr);
+    }
+
+    // 计算某日当前是否开放预约，并返回状态文案与未开放原因
+    function evaluateDateAvailability(dateStr) {
+      const rule = getDayRule(dateStr);
+      if (rule.mode === "auto" && rule.autoTime) {
+        const targetDt = new Date(`${dateStr}T${rule.autoTime}:00`);
+        const targetTs = targetDt.getTime();
+        const label = formatShortMonthDayTime(dateStr, rule.autoTime);
+        if (!Number.isNaN(targetTs)) {
+          if (Date.now() >= targetTs) {
+            return {
+              isOpen: true,
+              badgeText: `${dateStr}：已自动开放（${rule.autoTime}起）`,
+              bannerTitle: `【${dateStr}】预约通道已开放`,
+              bannerDesc: `已到达设定开放时间（${label}），点击空闲时段填写姓名即可预约；当天已约时点其他时段可提示换位，每天限约 1 次`,
+              closedReason: ""
+            };
+          }
+          return {
+            isOpen: false,
+            badgeText: `${dateStr}：${label} 自动开放`,
+            bannerTitle: `【${dateStr}】预约通道尚未开放`,
+            bannerDesc: `该日已设置于 ${label} 自动开放预约，未到开放时间前暂无法开始预约`,
+            closedReason: `该日预约将于 ${label} 自动开放，当前尚未到达开放时间，暂无法预约。`
+          };
+        }
+      }
+
+      if (rule.manualOpen) {
+        return {
+          isOpen: true,
+          badgeText: `${dateStr}：管理员已开启`,
+          bannerTitle: `【${dateStr}】当日预约已开启`,
+          bannerDesc: "点击任意绿色空闲时段填写姓名即可预约；当天已选时段时点其他空闲时段可提示换位，每天限约 1 次",
+          closedReason: ""
+        };
+      }
+
+      return {
+        isOpen: false,
+        badgeText: `${dateStr}：未开启预约`,
+        bannerTitle: `【${dateStr}】当日预约未开启`,
+        bannerDesc: "该日期当前未开启预约；可在“管理员设置”中设定自动开放时间（如 10 日 13:00）或手动开启",
+        closedReason: `${dateStr} 尚未开启预约，暂无法预约该时段。`
+      };
+    }
+
+    function isDateOpen(dateStr) {
+      return evaluateDateAvailability(dateStr).isOpen;
+    }
+
+    function refreshAdminTargetStateDisplay() {
+      const target = adminTargetDateInput.value || currentDate;
+      const rule = getDayRule(target);
+      const info = evaluateDateAvailability(target);
+
+      adminCurrentStateText.textContent = info.isOpen ? "已开放" : "未开放";
+      adminCurrentStateText.style.color = info.isOpen ? "#059669" : "#dc2626";
+
+      if (rule.autoTime) {
+        adminAutoTimeInput.value = rule.autoTime;
+      } else if (!adminAutoTimeInput.value) {
+        adminAutoTimeInput.value = "13:00";
+      }
+    }
+
+    function refreshDayOpenUI() {
+      const info = evaluateDateAvailability(currentDate);
+      windowBadge.textContent = info.badgeText;
+      windowBadge.classList.toggle("locked", !info.isOpen);
+
+      statusBanner.classList.toggle("closed-banner", !info.isOpen);
+      orbIcon.classList.toggle("closed", !info.isOpen);
+      orbCircle.classList.toggle("closed", !info.isOpen);
+
+      bannerTitle.textContent = info.bannerTitle;
+      bannerDesc.textContent = info.bannerDesc;
+
+      if (adminModal.classList.contains("open")) {
+        refreshAdminTargetStateDisplay();
+      }
+      renderGrid();
+    }
+
     function getCurrentUser() {
       return (localStorage.getItem(USER_STORAGE_KEY) || "").trim();
     }
@@ -807,10 +1150,36 @@
       currentUserLabel.textContent = name || "未设置";
     }
 
+    function renderMultiDayBar() {
+      const today = getTodayStr();
+      multiDayBar.innerHTML = `<span class="multi-day-label">多天预约切换：</span>`;
+      MULTI_DAY_OFFSETS.forEach((offset) => {
+        const dStr = addDaysStr(today, offset);
+        const info = evaluateDateAvailability(dStr);
+        const rule = getDayRule(dStr);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = `day-chip${dStr === currentDate ? " active" : ""}`;
+        const tag = offset === -1 ? "昨天" : offset === 0 ? "今天" : offset === 1 ? "明天" : offset === 2 ? "后天" : dStr.slice(5);
+        const stateLabel = info.isOpen
+          ? "已开"
+          : (rule.mode === "auto" && rule.autoTime ? `${rule.autoTime}开` : "未开");
+        const stateClass = info.isOpen ? "open-tag" : "closed-tag";
+        btn.innerHTML = `<span>${tag} (${dStr.slice(5)})</span><span class="day-tag ${stateClass}">${stateLabel}</span>`;
+        btn.addEventListener("click", () => {
+          currentDate = dStr;
+          refreshDateLabels();
+          subscribeDate(currentDate);
+        });
+        multiDayBar.appendChild(btn);
+      });
+    }
+
     function refreshDateLabels() {
       headerDateBadge.textContent = `预约日期：${currentDate}`;
-      bannerTitle.textContent = `【${currentDate}】预约通道已开放`;
       dateInput.value = currentDate;
+      refreshDayOpenUI();
+      renderMultiDayBar();
     }
 
     function findSlotsByName(obj, name, excludeSlot = null) {
@@ -835,27 +1204,30 @@
       return false;
     }
 
-    function showSlotError(msg) {
+    function showSlotMessage(msg, isInfo = false) {
       if (!msg) {
         slotMsg.textContent = "";
-        slotMsg.classList.remove("show");
+        slotMsg.classList.remove("show", "info");
         return;
       }
       slotMsg.textContent = msg;
+      slotMsg.classList.toggle("info", isInfo);
       slotMsg.classList.add("show");
     }
 
-    function showAdminError(msg) {
+    function showAdminMessage(msg, isInfo = false) {
       if (!msg) {
         adminMsg.textContent = "";
-        adminMsg.classList.remove("show");
+        adminMsg.classList.remove("show", "info");
         return;
       }
       adminMsg.textContent = msg;
+      adminMsg.classList.toggle("info", isInfo);
       adminMsg.classList.add("show");
     }
 
     function renderGrid() {
+      const isOpen = isDateOpen(currentDate);
       let booked = 0;
       for (let i = 0; i < TOTAL_SLOTS; i++) {
         if (dayData[i] && dayData[i].name) booked++;
@@ -873,7 +1245,13 @@
         const card = document.createElement("button");
         card.type = "button";
         card.dataset.slot = String(i);
-        card.className = `slot-card ${hasBooking ? (mine ? "mine" : "booked") : ""}${highlightedSlot === i ? " highlight" : ""}`;
+        let stateClass = "";
+        if (hasBooking) {
+          stateClass = mine ? "mine" : "booked";
+        } else if (!isOpen) {
+          stateClass = "locked-free";
+        }
+        card.className = `slot-card ${stateClass}${highlightedSlot === i ? " highlight" : ""}`;
 
         const timeEl = document.createElement("div");
         timeEl.className = "slot-time";
@@ -881,9 +1259,11 @@
 
         const metaEl = document.createElement("div");
         metaEl.className = "slot-meta";
-        metaEl.textContent = hasBooking
-          ? `${item.name}${item.note ? " · " + item.note : ""}`
-          : "空闲可预约";
+        if (hasBooking) {
+          metaEl.textContent = `${item.name}${item.note ? " · " + item.note : ""}`;
+        } else {
+          metaEl.textContent = isOpen ? "空闲可预约" : "未开放";
+        }
 
         card.appendChild(timeEl);
         card.appendChild(metaEl);
@@ -894,7 +1274,7 @@
 
     function subscribeDate(dateStr) {
       highlightedSlot = null;
-      locateHint.textContent = "每人每日限选 1 个时段，同一时段先到先得";
+      locateHint.textContent = "每天只允许预约 1 次；同日已约时点其他时段可直接换位";
       dayData = readLocal(dateStr);
       renderGrid();
 
@@ -918,30 +1298,95 @@
       });
     }
 
+    function subscribeDayRules() {
+      const today = getTodayStr();
+      MULTI_DAY_OFFSETS.forEach((offset) => {
+        const dStr = addDaysStr(today, offset);
+        dayRuleMap[dStr] = readLocalDayRule(dStr);
+      });
+      refreshDayOpenUI();
+      renderMultiDayBar();
+
+      if (!cloudReady || !dayRulesRef) return;
+      dayRulesRef.off();
+      dayRulesRef.on("value", (snap) => {
+        const val = snap.val() || {};
+        const nextMap = {};
+        Object.keys(val).forEach((k) => {
+          nextMap[k] = normalizeDayRule(val[k]);
+          writeLocalDayRule(k, nextMap[k]);
+        });
+        dayRuleMap = nextMap;
+        refreshDayOpenUI();
+        renderMultiDayBar();
+      });
+    }
+
+    function findMySlotsToday(obj, explicitName = "") {
+      const nameToCheck = (explicitName || getCurrentUser() || "").trim();
+      const matched = [];
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        const item = obj[i];
+        if (!item || !item.name) continue;
+        const byName = nameToCheck && normalizeStr(item.name) === normalizeStr(nameToCheck);
+        const byDevice = item.deviceId && item.deviceId === DEVICE_ID;
+        if (byName || byDevice) {
+          matched.push(i);
+        }
+      }
+      return matched;
+    }
+
     function openSlotModal(slotIndex) {
       activeSlot = slotIndex;
-      showSlotError("");
+      swapFromSlot = null;
+      showSlotMessage("");
       const existing = dayData[slotIndex];
       const presetName = getCurrentUser();
+      const avail = evaluateDateAvailability(currentDate);
 
       slotModalSub.textContent = `日期：${currentDate} · 时段：${formatSlotTime(slotIndex)}`;
 
       if (!existing) {
-        slotModalTitle.textContent = "实名预约时段";
-        slotNameInput.value = presetName;
-        slotNoteInput.value = "";
-        slotNameInput.readOnly = false;
-        slotNoteInput.readOnly = false;
-        confirmSlotBtn.style.display = "inline-flex";
-        confirmSlotBtn.textContent = "确认预约";
-        cancelSlotBtn.style.display = "none";
+        if (!avail.isOpen) {
+          slotModalTitle.textContent = "预约尚未开放";
+          slotNameInput.value = presetName;
+          slotNoteInput.value = "";
+          slotNameInput.readOnly = true;
+          slotNoteInput.readOnly = true;
+          confirmSlotBtn.style.display = "none";
+          cancelSlotBtn.style.display = "none";
+          showSlotMessage(avail.closedReason, false);
+          slotModal.classList.add("open");
+          return;
+        }
 
-        if (presetName) {
-          const dupSlots = findSlotsByName(dayData, presetName, slotIndex);
-          if (dupSlots.length >= MAX_SLOTS_PER_USER_PER_DAY) {
-            const labels = dupSlots.map(formatSlotTime).join("、");
-            showSlotError(`“${presetName}”当日已预约（${labels}），每人限选 ${MAX_SLOTS_PER_USER_PER_DAY} 个时段，请勿重复预约。`);
-          }
+        const myExistingSlots = findMySlotsToday(dayData, presetName);
+        if (myExistingSlots.length >= DAILY_LIMIT && !myExistingSlots.includes(slotIndex)) {
+          const oldIdx = myExistingSlots[0];
+          const oldItem = dayData[oldIdx];
+          swapFromSlot = oldIdx;
+          slotModalTitle.textContent = "是否更换预约时段？";
+          slotNameInput.value = oldItem.name || presetName;
+          slotNoteInput.value = oldItem.note || "";
+          slotNameInput.readOnly = true;
+          slotNoteInput.readOnly = false;
+          confirmSlotBtn.style.display = "inline-flex";
+          confirmSlotBtn.textContent = "确认换位";
+          cancelSlotBtn.style.display = "none";
+          showSlotMessage(
+            `你在 ${currentDate} 已有预约（${formatSlotTime(oldIdx)}），每天只允许预约 1 次。是否将时段更换为 ${formatSlotTime(slotIndex)}？（确认后将自动释放原时段）`,
+            true
+          );
+        } else {
+          slotModalTitle.textContent = "实名预约时段";
+          slotNameInput.value = presetName;
+          slotNoteInput.value = "";
+          slotNameInput.readOnly = false;
+          slotNoteInput.readOnly = false;
+          confirmSlotBtn.style.display = "inline-flex";
+          confirmSlotBtn.textContent = "确认预约";
+          cancelSlotBtn.style.display = "none";
         }
       } else if (isMine(existing)) {
         slotModalTitle.textContent = "管理我的预约";
@@ -960,7 +1405,7 @@
         slotNoteInput.readOnly = true;
         confirmSlotBtn.style.display = "none";
         cancelSlotBtn.style.display = "none";
-        showSlotError(`该时段已被“${existing.name}”预约，无法重复预约。`);
+        showSlotMessage(`该时段已被“${existing.name}”预约，无法重复预约。`, false);
       }
 
       slotModal.classList.add("open");
@@ -970,27 +1415,44 @@
     function closeSlotModal() {
       slotModal.classList.remove("open");
       activeSlot = null;
-      showSlotError("");
+      swapFromSlot = null;
+      showSlotMessage("");
     }
 
     confirmSlotBtn.addEventListener("click", async () => {
       if (activeSlot === null || busy) return;
       const slotIdx = activeSlot;
+      const isSwap = swapFromSlot !== null && swapFromSlot !== slotIdx;
+      const isEditingMine = Boolean(dayData[slotIdx] && isMine(dayData[slotIdx]));
+
+      const avail = evaluateDateAvailability(currentDate);
+      if (!isEditingMine && !avail.isOpen) {
+        showSlotMessage(avail.closedReason, false);
+        return;
+      }
+
       const name = slotNameInput.value.trim();
       const note = slotNoteInput.value.trim();
 
       if (!name) {
-        showSlotError("请先输入预约人姓名");
+        showSlotMessage("请先输入预约人姓名", false);
         slotNameInput.focus();
         return;
       }
 
-      // 拦截同一人当日重复预约
-      const existingSameUser = findSlotsByName(dayData, name, slotIdx);
-      if (existingSameUser.length >= MAX_SLOTS_PER_USER_PER_DAY) {
-        const labels = existingSameUser.map(formatSlotTime).join("、");
-        showSlotError(`“${name}”当日已预约（${labels}），每人限选 ${MAX_SLOTS_PER_USER_PER_DAY} 个时段，请勿重复预约。`);
-        return;
+      if (!isSwap) {
+        const sameNameOtherSlots = findSlotsByName(dayData, name, slotIdx);
+        if (sameNameOtherSlots.length >= DAILY_LIMIT) {
+          const oldIdx = sameNameOtherSlots[0];
+          swapFromSlot = oldIdx;
+          slotModalTitle.textContent = "是否更换预约时段？";
+          confirmSlotBtn.textContent = "确认换位";
+          showSlotMessage(
+            `“${name}”在 ${currentDate} 已有预约（${formatSlotTime(oldIdx)}），每天只允许预约 1 次。点击“确认换位”将释放原时段并改约 ${formatSlotTime(slotIdx)}。`,
+            true
+          );
+          return;
+        }
       }
 
       localStorage.setItem(USER_STORAGE_KEY, name);
@@ -1005,10 +1467,15 @@
 
       if (!cloudReady || !dbRef) {
         if (dayData[slotIdx] && dayData[slotIdx].name && !isMine(dayData[slotIdx])) {
-          showSlotError(`该时段已被“${dayData[slotIdx].name}”预约，无法重复预约。`);
+          showSlotMessage(`该时段已被“${dayData[slotIdx].name}”预约，无法重复预约。`, false);
           return;
         }
-        dayData = { ...dayData, [slotIdx]: record };
+        const next = { ...dayData };
+        if (isSwap && swapFromSlot !== null) {
+          delete next[swapFromSlot];
+        }
+        next[slotIdx] = record;
+        dayData = next;
         writeLocal(currentDate, dayData);
         renderGrid();
         closeSlotModal();
@@ -1017,43 +1484,55 @@
 
       busy = true;
       confirmSlotBtn.disabled = true;
+      const prevBtnText = confirmSlotBtn.textContent;
       confirmSlotBtn.textContent = "提交中...";
 
       try {
         let abortMsg = "";
         const tx = await dbRef.child(currentDate).transaction((current) => {
-          const obj = current && typeof current === "object" ? current : {};
-          const slotItem = obj[slotIdx];
+          const obj = current && typeof current === "object" ? { ...current } : {};
+          const targetSlotItem = obj[slotIdx];
 
-          if (slotItem && slotItem.name && !isMine(slotItem)) {
-            abortMsg = `该时段刚刚已被“${slotItem.name}”抢先预约。`;
+          if (targetSlotItem && targetSlotItem.name && !isMine(targetSlotItem)) {
+            abortMsg = `该时段刚刚已被“${targetSlotItem.name}”抢先预约。`;
             return;
           }
 
-          const cloudDup = findSlotsByName(obj, name, slotIdx);
-          if (cloudDup.length >= MAX_SLOTS_PER_USER_PER_DAY) {
-            const labels = cloudDup.map(formatSlotTime).join("、");
-            abortMsg = `“${name}”当日已预约（${labels}），每人限选 ${MAX_SLOTS_PER_USER_PER_DAY} 个时段。`;
+          const cloudMineSlots = findMySlotsToday(obj, name).filter((idx) => idx !== slotIdx);
+
+          if (isSwap) {
+            if (swapFromSlot !== null && obj[swapFromSlot]) {
+              delete obj[swapFromSlot];
+            }
+            cloudMineSlots.forEach((idx) => {
+              delete obj[idx];
+            });
+            obj[slotIdx] = record;
+            return obj;
+          }
+
+          if (cloudMineSlots.length >= DAILY_LIMIT) {
+            const labels = cloudMineSlots.map(formatSlotTime).join("、");
+            abortMsg = `“${name}”当天已预约（${labels}），每天只允许预约 1 次。`;
             return;
           }
 
-          const nextObj = { ...obj };
-          nextObj[slotIdx] = record;
-          return nextObj;
+          obj[slotIdx] = record;
+          return obj;
         });
 
         if (!tx.committed) {
-          showSlotError(abortMsg || "预约未提交，请稍后重试。");
+          showSlotMessage(abortMsg || "操作未提交，请稍后重试。", false);
           return;
         }
         closeSlotModal();
       } catch (err) {
-        console.error("预约写入失败：", err);
-        showSlotError("云端写入失败，请检查网络后再试。");
+        console.error("云端写入失败：", err);
+        showSlotMessage("云端写入失败，请检查网络后再试。", false);
       } finally {
         busy = false;
         confirmSlotBtn.disabled = false;
-        confirmSlotBtn.textContent = "确认预约";
+        confirmSlotBtn.textContent = prevBtnText;
       }
     });
 
@@ -1078,7 +1557,7 @@
         closeSlotModal();
       } catch (err) {
         console.error("取消失败：", err);
-        showSlotError("取消预约失败，请检查网络后再试。");
+        showSlotMessage("取消预约失败，请检查网络后再试。", false);
       } finally {
         busy = false;
         cancelSlotBtn.disabled = false;
@@ -1117,19 +1596,14 @@
     // 我的预约 / 取消快捷定位
     myBookingBtn.addEventListener("click", () => {
       const curUser = getCurrentUser();
-      let foundIdx = -1;
-      for (let i = 0; i < TOTAL_SLOTS; i++) {
-        if (dayData[i] && dayData[i].name && isMine(dayData[i])) {
-          foundIdx = i;
-          break;
-        }
-      }
-      if (foundIdx === -1) {
+      const mineList = findMySlotsToday(dayData, curUser);
+      if (!mineList.length) {
         alert(curUser
           ? `当前账号“${curUser}”在 ${currentDate} 还没有预约记录。`
           : `当前设备在 ${currentDate} 还没有预约记录，可先点击“当前用户”设置姓名。`);
         return;
       }
+      const foundIdx = mineList[0];
       highlightedSlot = foundIdx;
       renderGrid();
       const el = slotsGrid.querySelector(`[data-slot="${foundIdx}"]`);
@@ -1142,7 +1616,7 @@
       const q = normalizeStr(searchInput.value);
       if (!q) {
         highlightedSlot = null;
-        locateHint.textContent = "每人每日限选 1 个时段，同一时段先到先得";
+        locateHint.textContent = "每天只允许预约 1 次；同日已约时点其他时段可直接换位";
         renderGrid();
         return;
       }
@@ -1172,18 +1646,15 @@
     });
 
     // 日期切换
-    dateInput.addEventListener("change", () => {
-      if (!dateInput.value) return;
-      currentDate = dateInput.value;
+    function switchToDate(nextDateStr) {
+      if (!nextDateStr) return;
+      currentDate = nextDateStr;
       refreshDateLabels();
       subscribeDate(currentDate);
-    });
+    }
 
-    todayBtn.addEventListener("click", () => {
-      currentDate = getTodayStr();
-      refreshDateLabels();
-      subscribeDate(currentDate);
-    });
+    dateInput.addEventListener("change", () => switchToDate(dateInput.value));
+    todayBtn.addEventListener("click", () => switchToDate(getTodayStr()));
 
     // 导出 CSV
     exportBtn.addEventListener("click", () => {
@@ -1211,13 +1682,20 @@
       URL.revokeObjectURL(url);
     });
 
-    // 管理员设置（清空当日记录需密码）
+    // 管理员设置
     adminBtn.addEventListener("click", () => {
       adminPwdInput.value = "";
       newAdminPwdInput.value = "";
-      showAdminError("");
+      adminTargetDateInput.value = currentDate;
+      showAdminMessage("");
+      refreshAdminTargetStateDisplay();
       adminModal.classList.add("open");
       adminPwdInput.focus();
+    });
+
+    adminTargetDateInput.addEventListener("change", () => {
+      showAdminMessage("");
+      refreshAdminTargetStateDisplay();
     });
 
     closeAdminModalBtn.addEventListener("click", () => adminModal.classList.remove("open"));
@@ -1225,52 +1703,142 @@
       if (e.target === adminModal) adminModal.classList.remove("open");
     });
 
-    saveAdminPwdBtn.addEventListener("click", () => {
-      const curPwd = adminPwdInput.value;
-      const nextPwd = newAdminPwdInput.value.trim();
-      if (curPwd !== getAdminPassword()) {
-        showAdminError("当前管理员密码错误，无法修改密码。");
+    async function saveRuleForTargetDate(nextRule, successMsg) {
+      if (busy) return;
+      if (adminPwdInput.value !== getAdminPassword()) {
+        showAdminMessage("管理员密码错误，无法修改该日期的开放设置。", false);
         return;
       }
+
+      const targetDate = adminTargetDateInput.value || currentDate;
+      const normalized = normalizeDayRule(nextRule);
+      dayRuleMap[targetDate] = normalized;
+      writeLocalDayRule(targetDate, normalized);
+
+      if (targetDate !== currentDate) {
+        switchToDate(targetDate);
+      } else {
+        refreshDayOpenUI();
+        renderMultiDayBar();
+      }
+      refreshAdminTargetStateDisplay();
+
+      if (cloudReady && dayRulesRef) {
+        busy = true;
+        setAutoOpenBtn.disabled = true;
+        clearAutoOpenBtn.disabled = true;
+        manualOpenDayBtn.disabled = true;
+        manualCloseDayBtn.disabled = true;
+        try {
+          await dayRulesRef.child(targetDate).set(normalized);
+          showAdminMessage(successMsg, true);
+        } catch (err) {
+          console.error("同步日期规则失败：", err);
+          showAdminMessage("本地已保存，但云端同步失败，请检查网络。", false);
+        } finally {
+          busy = false;
+          setAutoOpenBtn.disabled = false;
+          clearAutoOpenBtn.disabled = false;
+          manualOpenDayBtn.disabled = false;
+          manualCloseDayBtn.disabled = false;
+        }
+      } else {
+        showAdminMessage(successMsg + "（本地模式）", true);
+      }
+    }
+
+    setAutoOpenBtn.addEventListener("click", () => {
+      const targetDate = adminTargetDateInput.value || currentDate;
+      const autoTime = (adminAutoTimeInput.value || "").trim();
+      if (!/^\d{2}:\d{2}$/.test(autoTime)) {
+        showAdminMessage("请选择有效的自动开放时间（例如 13:00）。", false);
+        return;
+      }
+      saveRuleForTargetDate(
+        { mode: "auto", manualOpen: false, autoTime },
+        `已设置 ${formatShortMonthDayTime(targetDate, autoTime)} 自动开放预约。`
+      );
+    });
+
+    clearAutoOpenBtn.addEventListener("click", () => {
+      const targetDate = adminTargetDateInput.value || currentDate;
+      saveRuleForTargetDate(
+        { mode: "manual", manualOpen: false, autoTime: "" },
+        `已清除 ${targetDate} 的定时开放设置，当前为未开放状态。`
+      );
+    });
+
+    manualOpenDayBtn.addEventListener("click", () => {
+      const targetDate = adminTargetDateInput.value || currentDate;
+      const curRule = getDayRule(targetDate);
+      saveRuleForTargetDate(
+        { mode: "manual", manualOpen: true, autoTime: curRule.autoTime },
+        `已手动开启 ${targetDate} 的预约通道。`
+      );
+    });
+
+    manualCloseDayBtn.addEventListener("click", () => {
+      const targetDate = adminTargetDateInput.value || currentDate;
+      saveRuleForTargetDate(
+        { mode: "manual", manualOpen: false, autoTime: "" },
+        `已手动关闭 ${targetDate} 的预约通道。`
+      );
+    });
+
+    saveAdminPwdBtn.addEventListener("click", () => {
+      if (adminPwdInput.value !== getAdminPassword()) {
+        showAdminMessage("当前管理员密码错误，无法更新密码。", false);
+        return;
+      }
+      const nextPwd = newAdminPwdInput.value.trim();
       if (!nextPwd) {
-        showAdminError("请填写新密码后再保存。");
+        showAdminMessage("请填写新密码后再点击更新密码。", false);
         return;
       }
       localStorage.setItem(ADMIN_PWD_KEY, nextPwd);
-      adminModal.classList.remove("open");
-      alert("管理员密码已更新。");
+      adminPwdInput.value = nextPwd;
+      newAdminPwdInput.value = "";
+      showAdminMessage("管理员密码已更新成功。", true);
     });
 
     adminClearDateBtn.addEventListener("click", async () => {
       if (busy) return;
       if (adminPwdInput.value !== getAdminPassword()) {
-        showAdminError("管理员密码错误，已拒绝清空当日记录。");
+        showAdminMessage("管理员密码错误，已拒绝清空记录。", false);
         return;
       }
-      if (!confirm(`密码已验证，确定要清空 ${currentDate} 的全部预约记录吗？`)) return;
+      const targetDate = adminTargetDateInput.value || currentDate;
+      if (!confirm(`密码已验证，确定要清空 ${targetDate} 的全部预约记录吗？`)) return;
 
       busy = true;
       adminClearDateBtn.disabled = true;
       try {
-        dayData = {};
-        writeLocal(currentDate, {});
-        renderGrid();
-        if (cloudReady && dbRef) {
-          await dbRef.child(currentDate).remove();
+        if (targetDate === currentDate) {
+          dayData = {};
+          renderGrid();
         }
-        adminModal.classList.remove("open");
+        writeLocal(targetDate, {});
+        if (cloudReady && dbRef) {
+          await dbRef.child(targetDate).remove();
+        }
+        showAdminMessage(`已清空 ${targetDate} 的全部预约记录。`, true);
       } catch (err) {
-        console.error("清空当日记录失败：", err);
-        showAdminError("清空失败，请检查网络后重试。");
+        console.error("清空记录失败：", err);
+        showAdminMessage("清空失败，请检查网络后重试。", false);
       } finally {
         busy = false;
         adminClearDateBtn.disabled = false;
       }
     });
 
+    // 每 15 秒刷新一次状态，确保定时开放时间到达时自动放开预约
+    setInterval(() => {
+      refreshDayOpenUI();
+      renderMultiDayBar();
+    }, 15000);
+
     function boot() {
       refreshUserDisplay();
-      refreshDateLabels();
 
       try {
         if (window.firebase && firebaseConfig && firebaseConfig.apiKey && firebaseConfig.databaseURL) {
@@ -1278,6 +1846,7 @@
             firebase.initializeApp(firebaseConfig);
           }
           dbRef = firebase.database().ref("appointments");
+          dayRulesRef = firebase.database().ref("settings/dayRules");
           cloudReady = true;
         }
       } catch (err) {
@@ -1285,6 +1854,8 @@
         cloudReady = false;
       }
 
+      refreshDateLabels();
+      subscribeDayRules();
       subscribeDate(currentDate);
     }
 
