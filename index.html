@@ -144,13 +144,18 @@
 
     button:hover { background: #f9fafb; }
 
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
     button.primary {
       background: var(--primary);
       border-color: var(--primary);
       color: #fff;
     }
 
-    button.primary:hover { background: var(--primary-hover); }
+    button.primary:hover:not(:disabled) { background: var(--primary-hover); }
 
     button.danger {
       background: #fff;
@@ -158,7 +163,7 @@
       color: var(--danger);
     }
 
-    button.danger:hover { background: #fef2f2; }
+    button.danger:hover:not(:disabled) { background: #fef2f2; }
 
     .summary-bar {
       display: flex;
@@ -281,6 +286,19 @@
       font-size: 17px;
     }
 
+    .alert-box {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 13px;
+      margin-bottom: 12px;
+    }
+
+    .alert-box.show { display: block; }
+
     .field {
       margin-bottom: 12px;
     }
@@ -294,6 +312,11 @@
 
     .field input {
       width: 100%;
+    }
+
+    .field input:read-only {
+      background: #f9fafb;
+      color: var(--muted);
     }
 
     .modal-actions {
@@ -321,6 +344,7 @@
             <span id="syncText">正在连接云端...</span>
           </span>
           <span id="statsText">已预约 0 / 96</span>
+          <span id="myQuotaText" style="color:#92400e;font-weight:600;"></span>
         </div>
       </div>
       <div class="control-group">
@@ -342,6 +366,13 @@
           <option value="free">仅看可预约</option>
           <option value="booked">仅看已预约</option>
         </select>
+        <label for="limitSelect">每人每日限约：</label>
+        <select id="limitSelect">
+          <option value="1" selected>1 个时段（防重复）</option>
+          <option value="2">2 个时段</option>
+          <option value="3">3 个时段</option>
+          <option value="0">不限制</option>
+        </select>
         <label for="defaultNameInput">默认预约人：</label>
         <input id="defaultNameInput" type="text" placeholder="输入你的名字/昵称" />
       </div>
@@ -350,16 +381,16 @@
     <div class="summary-bar">
       <div class="legend">
         <span class="legend-item"><span class="swatch free"></span>可预约</span>
-        <span class="legend-item"><span class="swatch booked"></span>他人已预约</span>
+        <span class="legend-item"><span class="swatch booked"></span>他人已预约（只读）</span>
         <span class="legend-item"><span class="swatch mine"></span>我已预约</span>
       </div>
-      <div id="statusDetail">点击任意时段即可预约或查看详情</div>
+      <div id="statusDetail">同一人每日默认限约 1 个时段，同一时段先到先得</div>
     </div>
 
     <div id="slotsGrid" class="slots-grid"></div>
 
     <div class="tip">
-      提示：已接入 Firebase Realtime Database 时支持多设备实时同步；若当前网络无法连接云端，会自动回退到本地浏览器存储。
+      提示：已启用原子事务防并发覆盖与同人重复预约校验；如需改约其他时间，请先取消自己原有的预约时段。
     </div>
   </div>
 
@@ -368,6 +399,7 @@
     <div class="modal">
       <h3 id="modalTitle">时段预约</h3>
       <div id="modalSlotInfo" style="font-size:13px;color:var(--muted);margin-bottom:12px;"></div>
+      <div id="modalAlert" class="alert-box"></div>
       <div class="field">
         <label for="modalNameInput">预约人姓名/昵称</label>
         <input id="modalNameInput" type="text" placeholder="必填，例如：张三" />
@@ -384,7 +416,7 @@
     </div>
   </div>
 
-  <!-- Firebase Compat SDK（兼容非模块化单文件脚本） -->
+  <!-- Firebase Compat SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
@@ -401,21 +433,36 @@
     };
 
     const USER_KEY = "booking_default_user_v1";
+    const DEVICE_ID_KEY = "booking_device_id_v1";
     const LOCAL_DB_PREFIX = "booking_day_v1_";
     const TOTAL_SLOTS = 96;
+
+    function getDeviceId() {
+      let id = localStorage.getItem(DEVICE_ID_KEY);
+      if (!id) {
+        id = "dev_" + Math.random().toString(36).slice(2, 10) + "_" + Date.now();
+        localStorage.setItem(DEVICE_ID_KEY, id);
+      }
+      return id;
+    }
+
+    const DEVICE_ID = getDeviceId();
 
     let currentDate = getTodayStr();
     let dayBookings = {};
     let activeSlotIndex = null;
     let dbRef = null;
     let cloudEnabled = false;
+    let isSubmitting = false;
 
     const dateInput = document.getElementById("dateInput");
     const todayBtn = document.getElementById("todayBtn");
     const filterSelect = document.getElementById("filterSelect");
+    const limitSelect = document.getElementById("limitSelect");
     const defaultNameInput = document.getElementById("defaultNameInput");
     const slotsGrid = document.getElementById("slotsGrid");
     const statsText = document.getElementById("statsText");
+    const myQuotaText = document.getElementById("myQuotaText");
     const syncBadge = document.getElementById("syncBadge");
     const syncText = document.getElementById("syncText");
     const exportCsvBtn = document.getElementById("exportCsvBtn");
@@ -424,6 +471,7 @@
     const modalBackdrop = document.getElementById("modalBackdrop");
     const modalTitle = document.getElementById("modalTitle");
     const modalSlotInfo = document.getElementById("modalSlotInfo");
+    const modalAlert = document.getElementById("modalAlert");
     const modalNameInput = document.getElementById("modalNameInput");
     const modalNoteInput = document.getElementById("modalNoteInput");
     const saveBookingBtn = document.getElementById("saveBookingBtn");
@@ -436,6 +484,10 @@
       const m = String(now.getMonth() + 1).padStart(2, "0");
       const d = String(now.getDate()).padStart(2, "0");
       return `${y}-${m}-${d}`;
+    }
+
+    function normalizeName(name) {
+      return String(name || "").trim().toLowerCase();
     }
 
     function formatSlotLabel(index) {
@@ -454,6 +506,16 @@
       syncText.textContent = text;
     }
 
+    function showModalAlert(msg) {
+      if (!msg) {
+        modalAlert.textContent = "";
+        modalAlert.classList.remove("show");
+        return;
+      }
+      modalAlert.textContent = msg;
+      modalAlert.classList.add("show");
+    }
+
     function readLocal(dateStr) {
       try {
         const raw = localStorage.getItem(LOCAL_DB_PREFIX + dateStr);
@@ -469,15 +531,50 @@
       } catch (e) {}
     }
 
+    // 查找指定姓名在当日已预约的所有时段索引（可排除当前正在编辑的时段）
+    function findUserBookedSlots(bookingsObj, userName, excludeIndex = null) {
+      const target = normalizeName(userName);
+      if (!target) return [];
+      const result = [];
+      for (let i = 0; i < TOTAL_SLOTS; i++) {
+        if (excludeIndex !== null && i === excludeIndex) continue;
+        const item = bookingsObj[i];
+        if (item && item.name && normalizeName(item.name) === target) {
+          result.push(i);
+        }
+      }
+      return result;
+    }
+
+    function isMyBooking(item) {
+      if (!item || !item.name) return false;
+      const myNorm = normalizeName(defaultNameInput.value);
+      if (myNorm && normalizeName(item.name) === myNorm) return true;
+      if (item.deviceId && item.deviceId === DEVICE_ID) return true;
+      return false;
+    }
+
     function renderSlots() {
       const filter = filterSelect.value;
       const myName = (defaultNameInput.value || "").trim();
+      const maxPerUser = Number(limitSelect.value);
       let bookedCount = 0;
 
       for (let i = 0; i < TOTAL_SLOTS; i++) {
         if (dayBookings[i] && dayBookings[i].name) bookedCount++;
       }
       statsText.textContent = `已预约 ${bookedCount} / ${TOTAL_SLOTS}`;
+
+      if (myName) {
+        const mineList = findUserBookedSlots(dayBookings, myName);
+        if (maxPerUser > 0) {
+          myQuotaText.textContent = `｜ ${myName} 当日已约 ${mineList.length}/${maxPerUser} 个`;
+        } else {
+          myQuotaText.textContent = `｜ ${myName} 当日已约 ${mineList.length} 个`;
+        }
+      } else {
+        myQuotaText.textContent = "";
+      }
 
       slotsGrid.innerHTML = "";
       for (let i = 0; i < TOTAL_SLOTS; i++) {
@@ -486,10 +583,10 @@
         if (filter === "free" && isBooked) continue;
         if (filter === "booked" && !isBooked) continue;
 
-        const isMine = isBooked && myName && item.name.trim() === myName;
+        const mine = isBooked && isMyBooking(item);
         const btn = document.createElement("button");
         btn.type = "button";
-        btn.className = `slot-btn ${isBooked ? (isMine ? "mine" : "booked") : "free"}`;
+        btn.className = `slot-btn ${isBooked ? (mine ? "mine" : "booked") : "free"}`;
 
         const timeDiv = document.createElement("div");
         timeDiv.className = "slot-time";
@@ -532,64 +629,186 @@
       });
     }
 
-    function saveDayData(nextData) {
-      dayBookings = nextData || {};
-      writeLocal(currentDate, dayBookings);
-      renderSlots();
-      if (cloudEnabled && dbRef) {
-        dbRef.child(currentDate).set(Object.keys(dayBookings).length ? dayBookings : null);
-      }
-    }
-
     function openModal(slotIndex) {
       activeSlotIndex = slotIndex;
       const existing = dayBookings[slotIndex];
       const defaultName = (defaultNameInput.value || "").trim();
+      const maxPerUser = Number(limitSelect.value);
 
-      modalTitle.textContent = existing ? "查看 / 修改预约" : "确认预约时段";
+      showModalAlert("");
       modalSlotInfo.textContent = `日期：${currentDate} ｜ 时段：${formatSlotLabel(slotIndex)}`;
-      modalNameInput.value = existing ? (existing.name || "") : defaultName;
-      modalNoteInput.value = existing ? (existing.note || "") : "";
-      cancelBookingBtn.style.display = existing ? "inline-block" : "none";
+
+      if (!existing) {
+        // 空闲时段：新建预约
+        modalTitle.textContent = "确认预约时段";
+        modalNameInput.value = defaultName;
+        modalNoteInput.value = "";
+        modalNameInput.readOnly = false;
+        modalNoteInput.readOnly = false;
+        saveBookingBtn.style.display = "inline-block";
+        saveBookingBtn.textContent = "确认预约";
+        cancelBookingBtn.style.display = "none";
+
+        // 提前检查当前默认预约人是否已达上限
+        if (defaultName && maxPerUser > 0) {
+          const existingMine = findUserBookedSlots(dayBookings, defaultName);
+          if (existingMine.length >= maxPerUser) {
+            const labels = existingMine.map(formatSlotLabel).join("、");
+            showModalAlert(`“${defaultName}”当日已预约（${labels}），每人限约 ${maxPerUser} 个时段。如需换时间请先取消原预约。`);
+          }
+        }
+      } else if (isMyBooking(existing)) {
+        // 本人预约：允许修改备注或取消
+        modalTitle.textContent = "管理我的预约";
+        modalNameInput.value = existing.name || "";
+        modalNoteInput.value = existing.note || "";
+        modalNameInput.readOnly = true;
+        modalNoteInput.readOnly = false;
+        saveBookingBtn.style.display = "inline-block";
+        saveBookingBtn.textContent = "保存备注";
+        cancelBookingBtn.style.display = "inline-block";
+      } else {
+        // 他人预约：仅查看，防止误改或覆盖
+        modalTitle.textContent = "时段已被预约";
+        modalNameInput.value = existing.name || "";
+        modalNoteInput.value = existing.note || "";
+        modalNameInput.readOnly = true;
+        modalNoteInput.readOnly = true;
+        saveBookingBtn.style.display = "none";
+        cancelBookingBtn.style.display = "none";
+        showModalAlert(`该时段已被“${existing.name}”预约，无法重复预约。`);
+      }
 
       modalBackdrop.classList.add("open");
-      modalNameInput.focus();
+      if (!modalNameInput.readOnly) modalNameInput.focus();
     }
 
     function closeModal() {
       modalBackdrop.classList.remove("open");
       activeSlotIndex = null;
+      showModalAlert("");
     }
 
-    saveBookingBtn.addEventListener("click", () => {
-      if (activeSlotIndex === null) return;
+    saveBookingBtn.addEventListener("click", async () => {
+      if (activeSlotIndex === null || isSubmitting) return;
+      const slotIdx = activeSlotIndex;
       const name = modalNameInput.value.trim();
       const note = modalNoteInput.value.trim();
+      const maxPerUser = Number(limitSelect.value);
+
       if (!name) {
-        alert("请先填写预约人姓名或昵称");
+        showModalAlert("请先填写预约人姓名或昵称");
         modalNameInput.focus();
+        return;
+      }
+
+      // 1. 前端先校验同一人是否重复预约
+      const sameUserSlots = findUserBookedSlots(dayBookings, name, slotIdx);
+      if (maxPerUser > 0 && sameUserSlots.length >= maxPerUser) {
+        const labels = sameUserSlots.map(formatSlotLabel).join("、");
+        showModalAlert(`“${name}”当日已预约了 ${labels}，每人限约 ${maxPerUser} 个时段，请勿重复预约。`);
         return;
       }
 
       defaultNameInput.value = name;
       localStorage.setItem(USER_KEY, name);
 
-      const next = { ...dayBookings };
-      next[activeSlotIndex] = {
+      const newRecord = {
         name,
         note,
+        deviceId: DEVICE_ID,
         updatedAt: new Date().toISOString()
       };
-      saveDayData(next);
-      closeModal();
+
+      // 2. 本地模式
+      if (!cloudEnabled || !dbRef) {
+        const cur = dayBookings[slotIdx];
+        if (cur && cur.name && !isMyBooking(cur)) {
+          showModalAlert(`该时段已被“${cur.name}”占用，无法重复预约。`);
+          return;
+        }
+        const next = { ...dayBookings, [slotIdx]: newRecord };
+        dayBookings = next;
+        writeLocal(currentDate, dayBookings);
+        renderSlots();
+        closeModal();
+        return;
+      }
+
+      // 3. 云端模式：用 transaction 对该日期节点做原子校验，防止多端同时抢占或同人连点重复提交
+      isSubmitting = true;
+      saveBookingBtn.disabled = true;
+      saveBookingBtn.textContent = "提交中...";
+
+      try {
+        let rejectReason = "";
+        const result = await dbRef.child(currentDate).transaction((currentDayData) => {
+          const snapshotObj = currentDayData && typeof currentDayData === "object" ? currentDayData : {};
+          const existingSlot = snapshotObj[slotIdx];
+
+          // 校验 A：该时段刚被别人抢先占用
+          if (existingSlot && existingSlot.name && !isMyBooking(existingSlot)) {
+            rejectReason = `手慢一步！该时段刚刚已被“${existingSlot.name}”预约。`;
+            return; // 返回 undefined 中止写入
+          }
+
+          // 校验 B：同一人在云端最新数据里已达当日预约上限
+          if (maxPerUser > 0) {
+            const cloudSameUser = findUserBookedSlots(snapshotObj, name, slotIdx);
+            if (cloudSameUser.length >= maxPerUser) {
+              const labels = cloudSameUser.map(formatSlotLabel).join("、");
+              rejectReason = `“${name}”在云端已有预约（${labels}），每人每日限约 ${maxPerUser} 个时段。`;
+              return; // 中止写入
+            }
+          }
+
+          const updated = Array.isArray(snapshotObj) ? { ...snapshotObj } : { ...snapshotObj };
+          updated[slotIdx] = newRecord;
+          return updated;
+        });
+
+        if (!result.committed) {
+          showModalAlert(rejectReason || "预约未提交，可能已被他人占用，请刷新查看。");
+          return;
+        }
+
+        closeModal();
+      } catch (err) {
+        console.error("事务提交失败：", err);
+        showModalAlert("云端提交失败，请检查网络后重试。");
+      } finally {
+        isSubmitting = false;
+        saveBookingBtn.disabled = false;
+        saveBookingBtn.textContent = "确认预约";
+      }
     });
 
-    cancelBookingBtn.addEventListener("click", () => {
-      if (activeSlotIndex === null) return;
-      const next = { ...dayBookings };
-      delete next[activeSlotIndex];
-      saveDayData(next);
-      closeModal();
+    cancelBookingBtn.addEventListener("click", async () => {
+      if (activeSlotIndex === null || isSubmitting) return;
+      const slotIdx = activeSlotIndex;
+
+      if (!cloudEnabled || !dbRef) {
+        const next = { ...dayBookings };
+        delete next[slotIdx];
+        dayBookings = next;
+        writeLocal(currentDate, dayBookings);
+        renderSlots();
+        closeModal();
+        return;
+      }
+
+      isSubmitting = true;
+      cancelBookingBtn.disabled = true;
+      try {
+        await dbRef.child(currentDate).child(String(slotIdx)).remove();
+        closeModal();
+      } catch (err) {
+        console.error("取消预约失败：", err);
+        showModalAlert("取消失败，请检查网络后重试。");
+      } finally {
+        isSubmitting = false;
+        cancelBookingBtn.disabled = false;
+      }
     });
 
     closeModalBtn.addEventListener("click", closeModal);
@@ -610,15 +829,21 @@
     });
 
     filterSelect.addEventListener("change", renderSlots);
+    limitSelect.addEventListener("change", renderSlots);
 
     defaultNameInput.addEventListener("input", () => {
       localStorage.setItem(USER_KEY, defaultNameInput.value.trim());
       renderSlots();
     });
 
-    clearDateBtn.addEventListener("click", () => {
+    clearDateBtn.addEventListener("click", async () => {
       if (!confirm(`确定要清空 ${currentDate} 的全部预约记录吗？`)) return;
-      saveDayData({});
+      dayBookings = {};
+      writeLocal(currentDate, {});
+      renderSlots();
+      if (cloudEnabled && dbRef) {
+        await dbRef.child(currentDate).remove();
+      }
     });
 
     exportCsvBtn.addEventListener("click", () => {
