@@ -685,8 +685,8 @@
       align-items: center;
     }
 
-    .auto-row input[type="time"] {
-      width: 140px;
+    .auto-row input[type="text"] {
+      width: 150px;
     }
 
     .inline-check {
@@ -821,7 +821,7 @@
       <div id="slotModalSub" class="modal-sub"></div>
       <div id="slotMsg" class="msg-box"></div>
       <div class="form-field">
-        <label for="slotNameInput">预约人姓名</label>
+        <label for="slotNameInput">名称</label>
         <input id="slotNameInput" type="text" placeholder="请输入昵称" />
       </div>
       <div class="form-field">
@@ -833,7 +833,7 @@
       </div>
       <div id="slotAdminPwdWrap" class="form-field" style="display:none;">
         <label for="slotAdminPwdInput">管理员密码（输入一次后当前会话持续保留）</label>
-        <input id="slotAdminPwdInput" type="password" placeholder="请输入管理员密码" />
+        <input id="slotAdminPwdInput" type="password" placeholder="" />
       </div>
       <div class="modal-footer">
         <button id="cancelSlotBtn" class="btn btn-danger" type="button" style="display:none;">取消预约</button>
@@ -863,7 +863,7 @@
   <div id="adminModal" class="modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-box">
       <h3>管理员设置</h3>
-      <div class="modal-sub">输入一次密码后，当前会话所有管理操作均保留密码，直到点击“退出管理”。</div>
+      <div class="modal-sub">管理员密码同步存储在 Firebase 云端（多设备共享），输入一次后当前会话持续有效。</div>
       <div id="adminMsg" class="msg-box"></div>
 
       <div id="adminLoggedInBanner" class="session-badge" style="display:none;">
@@ -872,7 +872,7 @@
 
       <div id="adminPwdField" class="form-field">
         <label for="adminPwdInput">管理员密码</label>
-        <input id="adminPwdInput" type="password" placeholder="请输入管理员密码" />
+        <input id="adminPwdInput" type="password" placeholder="" />
       </div>
 
       <div class="admin-control-card">
@@ -929,8 +929,8 @@
       </div>
 
       <div class="form-field">
-        <label for="newAdminPwdInput">修改管理员密码（可选）</label>
-        <input id="newAdminPwdInput" type="password" placeholder="留空则保持当前密码不变" />
+        <label for="newAdminPwdInput">修改云端管理员密码（可选）</label>
+        <input id="newAdminPwdInput" type="password" placeholder="留空则保持当前云端密码不变" />
       </div>
 
       <div class="modal-footer" style="justify-content:space-between;">
@@ -964,9 +964,10 @@
 
     const TOTAL_SLOTS = 96;
     const MULTI_DAY_OFFSETS = [-1, 0, 1, 2, 3, 4, 5, 6];
+    const DEFAULT_ADMIN_PWD = "neutrino";
     const USER_STORAGE_KEY = "slot_realname_user_v1";
     const DEVICE_STORAGE_KEY = "slot_realname_device_v1";
-    const ADMIN_PWD_KEY = "slot_admin_pwd_v1";
+    const ADMIN_PWD_CACHE_KEY = "slot_admin_pwd_cache_v1";
     const ADMIN_SESSION_KEY = "slot_admin_logged_in_v1";
     const LOCAL_PREFIX = "slot_realname_day_v1_";
     const LOCAL_DAY_RULE_PREFIX = "slot_day_rule_v1_";
@@ -981,8 +982,28 @@
       return id;
     }
 
+    let cloudAdminPassword = null;
+
+    function getCachedAdminPassword() {
+      try {
+        const cached = localStorage.getItem(ADMIN_PWD_CACHE_KEY);
+        return cached !== null && cached !== "" ? cached : DEFAULT_ADMIN_PWD;
+      } catch (e) {
+        return DEFAULT_ADMIN_PWD;
+      }
+    }
+
+    function setCachedAdminPassword(pwd) {
+      try {
+        localStorage.setItem(ADMIN_PWD_CACHE_KEY, String(pwd));
+      } catch (e) {}
+    }
+
     function getAdminPassword() {
-      return localStorage.getItem(ADMIN_PWD_KEY) || "neutrino";
+      if (typeof cloudAdminPassword === "string" && cloudAdminPassword.length > 0) {
+        return cloudAdminPassword;
+      }
+      return getCachedAdminPassword();
     }
 
     function isAdminSessionActive() {
@@ -1040,7 +1061,6 @@
       return `${Number(m)}月${Number(d)}日 ${hhmm}`;
     }
 
-    // 统一规范中文输入法常见的全角数字、全角冒号、全角空格与中文时间表达
     function normalizeChineseInputText(raw) {
       let s = String(raw || "")
         .replace(/[\uFF10-\uFF19]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
@@ -1050,7 +1070,6 @@
         .replace(/[～~至－—]/g, "-")
         .trim();
 
-      // 转换中文时间如 "9点半"、"09点30分"、"9点"
       s = s.replace(
         /(^|[^\d:])(\d{1,2})\s*点\s*(?:半|30)(?:\s*分)?(?=$|[^\d:])/g,
         (_, prefix, h) => `${prefix}${String(Number(h)).padStart(2, "0")}:30`
@@ -1067,7 +1086,6 @@
       return s.replace(/\s+/g, " ").trim();
     }
 
-    // 解析单时间点为 HH:MM 标准字符串（若合法）
     function parseTimeToHHMM(rawTime) {
       const cleaned = normalizeChineseInputText(rawTime);
       const m = /^(\d{1,2}):(\d{1,2})$/.exec(cleaned);
@@ -1096,6 +1114,7 @@
     let adminOverrideActive = false;
     let dbRef = null;
     let dayRulesRef = null;
+    let adminPwdRef = null;
     let cloudReady = false;
     let busy = false;
     let highlightedSlot = null;
@@ -1189,6 +1208,33 @@
         return true;
       }
       return false;
+    }
+
+    function subscribeAdminPassword() {
+      cloudAdminPassword = getCachedAdminPassword();
+      if (!cloudReady || !adminPwdRef) return;
+
+      adminPwdRef.off();
+      adminPwdRef.on("value", async (snap) => {
+        const val = snap.val();
+        if (typeof val === "string" && val.length > 0) {
+          cloudAdminPassword = val;
+          setCachedAdminPassword(val);
+          if (isAdminSessionActive()) {
+            adminPwdInput.value = val;
+          }
+        } else {
+          const fallback = getCachedAdminPassword();
+          cloudAdminPassword = fallback;
+          try {
+            await adminPwdRef.set(fallback);
+          } catch (err) {
+            console.error("初始化云端管理员密码失败：", err);
+          }
+        }
+      }, (err) => {
+        console.error("读取云端管理员密码失败：", err);
+      });
     }
 
     function initStartSlotOptions() {
@@ -2200,7 +2246,8 @@
       }
     });
 
-    saveAdminPwdBtn.addEventListener("click", () => {
+    saveAdminPwdBtn.addEventListener("click", async () => {
+      if (busy) return;
       if (!verifyOrLoginAdmin(adminPwdInput.value)) {
         showAdminMessage("当前管理员密码错误，无法更新密码。", false);
         adminPwdInput.focus();
@@ -2209,13 +2256,32 @@
       const nextPwd = newAdminPwdInput.value.trim();
       if (!nextPwd) {
         showAdminMessage("请填写新密码后再点击更新密码。", false);
+        newAdminPwdInput.focus();
         return;
       }
-      localStorage.setItem(ADMIN_PWD_KEY, nextPwd);
+
+      cloudAdminPassword = nextPwd;
+      setCachedAdminPassword(nextPwd);
       adminPwdInput.value = nextPwd;
       newAdminPwdInput.value = "";
       setAdminSessionActive(true);
-      showAdminMessage("管理员密码已更新成功，当前会话保持登录。", true);
+
+      if (cloudReady && adminPwdRef) {
+        busy = true;
+        saveAdminPwdBtn.disabled = true;
+        try {
+          await adminPwdRef.set(nextPwd);
+          showAdminMessage("管理员密码已同步更新到 Firebase 云端，其他设备即可使用新密码。", true);
+        } catch (err) {
+          console.error("更新云端密码失败：", err);
+          showAdminMessage("本地已更新，但同步到云端失败，请检查网络。", false);
+        } finally {
+          busy = false;
+          saveAdminPwdBtn.disabled = false;
+        }
+      } else {
+        showAdminMessage("管理员密码已更新（本地模式）。", true);
+      }
     });
 
     adminClearDateBtn.addEventListener("click", async () => {
@@ -2266,6 +2332,7 @@
           }
           dbRef = firebase.database().ref("appointments");
           dayRulesRef = firebase.database().ref("settings/dayRules");
+          adminPwdRef = firebase.database().ref("settings/adminPassword");
           cloudReady = true;
         }
       } catch (err) {
@@ -2273,6 +2340,7 @@
         cloudReady = false;
       }
 
+      subscribeAdminPassword();
       refreshDateLabels();
       subscribeDayRules();
       subscribeDate(currentDate);
